@@ -1,0 +1,317 @@
+/* DragonSkin Lite 2.0 — 浅紫云境 (Lavender Cloud Realm)
+ * Scoped strictly to the official app shell (app://-). Never targets external web frames. */
+
+:root:has([data-app-shell-frame],[data-app-shell-main-pane],[data-transcript-key]){
+  --ds-wall-alpha: WALL_ALPHA;
+  --ds-bright: BRIGHT;
+  --ds-blur: BLUR_PX;
+
+  --ds-fallback:#f5f2fc;
+  --ds-fg-fallback:#251e34;
+  --ds-veil:0.13;
+  --ds-base:var(--app-color-background-surface,var(--color-surface,var(--ds-fallback)));
+  --ds-ink:var(--app-color-text-foreground,var(--color-text,var(--ds-fg-fallback)));
+  --ds-accent:var(--codex-theme-accent-color,var(--color-accent,#835bca));
+  --ds-tint:rgb(from var(--ds-base) r g b / var(--ds-veil));
+  --ds-material:color-mix(in srgb,var(--ds-base) 93%,#ab91ea);
+  --ds-card:rgb(from var(--ds-material) r g b / var(--ds-c,CARD_ALPHA));
+  --ds-composer:rgb(from var(--ds-material) r g b / var(--ds-e,COMPOSER_ALPHA));
+  --ds-user-bubble:rgb(from color-mix(in srgb,var(--ds-material) 84%,var(--ds-accent)) r g b / var(--ds-u,USER_ALPHA));
+  --ds-side:rgb(from var(--ds-material) r g b / var(--ds-d,SIDE_ALPHA));
+  /* Preserve the slider for translucent sidebars, honor a fully opaque native surface. */
+  --ds-docked:rgb(from var(--app-shell-sidebar-docked-background,var(--ds-side)) r g b / max(var(--ds-d,SIDE_ALPHA),round(down,alpha,1)));
+}
+:root:is(.dark,[data-theme="dark"],[data-color-mode="dark"],:has(body.dark)){
+  --ds-fallback:#181818;
+  --ds-fg-fallback:white;
+  --ds-veil:0.55;
+}
+:root:is([data-contrast="high"],[data-contrast="more"]){
+  --ds-veil:0.92;
+  --ds-c:0.98;--ds-d:1;--ds-e:1;--ds-u:1;
+}
+@media (prefers-contrast:more),(forced-colors:active){
+  :root:has([data-app-shell-frame]){--ds-veil:0.95;--ds-c:1;--ds-d:1;--ds-e:1;--ds-u:1}
+}
+
+/* 1. Bottom-most wallpaper layer (never foreground, never blocks pointer events) */
+html:has([data-app-shell-frame],[data-app-shell-main-pane],[data-transcript-key]),
+html:has([data-app-shell-frame],[data-app-shell-main-pane],[data-transcript-key]) body{
+  background-color: var(--ds-base) !important;
+  background-image: none !important;
+}
+
+html:has([data-app-shell-frame],[data-app-shell-main-pane],[data-transcript-key]) body{
+  isolation: isolate;
+}
+
+html:has([data-app-shell-frame],[data-app-shell-main-pane],[data-transcript-key]) body::before{
+  content: "" !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: -1 !important;
+  pointer-events: none !important;
+  background-image: url("WALLPAPER_URI") !important;
+  box-shadow: inset 0 0 0 120vmax var(--ds-tint) !important;
+  background-size: var(--ds-size,cover) !important;
+  background-position: var(--ds-position,right center) !important;
+  background-repeat: no-repeat !important;
+  opacity: var(--ds-wall-alpha) !important;
+  filter: brightness(var(--ds-bright)) !important;
+}
+
+
+/* Adapted surface exclusions from Codex-Dynamic-Skin, see THIRD-PARTY.txt */
+body :where(#root,#app,#__next,[data-app-shell-frame],[data-app-shell-main-pane],[data-app-shell-main-surface],
+[data-app-shell-workspace],[data-app-shell-workspace-row],[data-app-shell-pane-content-viewport],
+[data-app-shell-surface-backing],[data-app-shell-tab-panel-controller],[data-app-shell-fade],
+[data-thread-composer-backdrop],[data-thread-footer-background],[data-transcript-key],main,
+.app-shell-main-content,.app-shell-workspace,.app-shell-main-pane,
+[data-app-shell-main-pane] :is(div,section,main):is(.bg-token-bg-primary,.bg-background-primary,.bg-surface-primary,.bg-surface,.bg-primary):not(:is([data-composer-surface-variant],[data-dot-composer]:not(:has([class*="ComposerLayoutRoot"])),[data-composer-floating-surface=true],[class*="ComposerLayoutRoot"]),:is([data-settings-standard-rows],[data-plugin-impression-id],[data-dot-greeting],[data-dot-answer-card],[data-dot-file-card],[data-dot-link-card],[data-dot-request-card],[data-message-author-role=assistant],[data-markdown-text-style=assistant-message],[data-user-message-bubble]),:is(.app-shell-left-panel,[data-app-shell-leading-sidebar],[data-app-shell-floating-left-panel],[data-settings-nav-scroll-container],[data-dot-sidebar],#stage-slideover-sidebar,[data-browser-sidebar-primary-focus-target],[data-browser-sidebar-toolbar]))):not(:where(button,a,input,textarea,select,[contenteditable=true],[tabindex="0"],[role=button],[role=tab],[role=option],[role=switch],[role=menuitem],[aria-selected],[aria-pressed],[aria-current],:is([role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip],[popover],[data-composer-dropdown-presentation]),:is([role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip],[popover],[data-composer-dropdown-presentation]) *)){background-color:transparent!important}
+/* Native window backing paints on a pseudo-element in 26.1218. */
+body [data-app-shell-frame][data-app-shell-page-surface]{background-image:none!important}
+body [data-app-shell-surface-backing]::before{background:transparent!important}
+/* Remove the two opaque footer paints, preserving the input and its controls. */
+body [class*="footer-"][class*="shiftWithTranscript-"]::before,
+body [class*="footer-"][class*="shiftWithTranscript-"]::after {
+  background:transparent!important;
+}
+body [data-settings-panel] > [class~="h-full"][class~="electron:bg-surface"] {background-color:transparent!important}
+body main .messaging-root.messaging-embedded,
+body main .messaging-root.messaging-embedded .thread-pane {background-color:transparent!important}
+body main [data-dot-composer] [aria-hidden=true].pointer-events-none[class*="background-"],
+body main:has(.messaging-embedded) [aria-hidden=true].pointer-events-none[class^="header-"] {background-image:none!important}
+body [data-sticky][data-expand-search][class*="productTopInset-"]::before {
+ background:color-mix(in srgb,var(--ds-side) 46%,transparent)!important;
+ backdrop-filter:blur(10px);
+}
+/* Native new-tab page only. Leave webviews, menus and tab state styling intact. */
+body [data-app-shell-tabs] > div:has(> [data-app-shell-tab-panel-controller]),
+body [data-app-shell-tab-panel-controller] [data-new-tab-scroll-root] {
+  background-color:transparent!important;
+}
+body [data-new-tab-scroll-root] .grid > .rounded-2xl > div.rounded-2xl {
+  background-color:var(--ds-card)!important;
+}
+body [data-new-tab-scroll-root] .grid > .rounded-2xl:is(:hover,:focus-visible) > div.rounded-2xl {
+  background-color:var(--ds-composer)!important;
+  box-shadow:inset 0 0 0 1px var(--ds-accent);
+}
+body [data-app-shell-fade][aria-hidden="true"].top-0 {background-image:none!important;box-shadow:none!important}
+/* Material layers */
+body :is(.app-shell-left-panel,[data-app-shell-leading-sidebar],[data-app-shell-floating-left-panel],[data-settings-nav-scroll-container],[data-dot-sidebar],#stage-slideover-sidebar,[data-browser-sidebar-primary-focus-target],[data-browser-sidebar-toolbar]):not(:is(.app-shell-left-panel,[data-app-shell-leading-sidebar],[data-app-shell-floating-left-panel],[data-settings-nav-scroll-container],[data-dot-sidebar],#stage-slideover-sidebar,[data-browser-sidebar-primary-focus-target],[data-browser-sidebar-toolbar]) *):not(:where(button,a,input,textarea,select,[contenteditable=true],[tabindex="0"],[role=button],[role=tab],[role=option],[role=switch],[role=menuitem],[aria-selected],[aria-pressed],[aria-current],:is([role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip],[popover],[data-composer-dropdown-presentation]),:is([role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip],[popover],[data-composer-dropdown-presentation]) *)){background-color:var(--ds-side)!important;background-color:var(--ds-docked)!important}
+body :is(.app-shell-left-panel,[data-app-shell-leading-sidebar],[data-app-shell-floating-left-panel],[data-settings-nav-scroll-container],[data-dot-sidebar],#stage-slideover-sidebar,[data-browser-sidebar-primary-focus-target],[data-browser-sidebar-toolbar]) :is(.app-shell-left-panel,[data-app-shell-leading-sidebar],[data-app-shell-floating-left-panel],[data-settings-nav-scroll-container],[data-dot-sidebar],#stage-slideover-sidebar,[data-browser-sidebar-primary-focus-target],[data-browser-sidebar-toolbar]):not(:where(button,a,input,textarea,select,[contenteditable=true],[tabindex="0"],[role=button],[role=tab],[role=option],[role=switch],[role=menuitem],[aria-selected],[aria-pressed],[aria-current],:is([role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip],[popover],[data-composer-dropdown-presentation]),:is([role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip],[popover],[data-composer-dropdown-presentation]) *)){background-color:transparent!important}
+body :is([data-settings-standard-rows],[data-plugin-impression-id],[data-dot-greeting],[data-dot-answer-card],[data-dot-file-card],[data-dot-link-card],[data-dot-request-card],[data-message-author-role=assistant],[data-markdown-text-style=assistant-message],[data-user-message-bubble]):not(:is([data-settings-standard-rows],[data-plugin-impression-id],[data-dot-greeting],[data-dot-answer-card],[data-dot-file-card],[data-dot-link-card],[data-dot-request-card],[data-message-author-role=assistant],[data-markdown-text-style=assistant-message],[data-user-message-bubble]) *):not(:where(button,a,input,textarea,select,[contenteditable=true],[tabindex="0"],[role=button],[role=tab],[role=option],[role=switch],[role=menuitem],[aria-selected],[aria-pressed],[aria-current],:is([role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip],[popover],[data-composer-dropdown-presentation]),:is([role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip],[popover],[data-composer-dropdown-presentation]) *)){background-color:var(--ds-card)!important}
+body [data-user-message-bubble]:not(:where(button,a,input,textarea,select,[contenteditable=true],[tabindex="0"],[role=button],[role=tab],[role=option],[role=switch],[role=menuitem],[aria-selected],[aria-pressed],[aria-current],:is([role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip],[popover],[data-composer-dropdown-presentation]),:is([role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip],[popover],[data-composer-dropdown-presentation]) *)){background-color:var(--ds-user-bubble)!important}
+body :is([data-composer-surface-variant],[data-dot-composer]:not(:has([class*="ComposerLayoutRoot"])),[data-composer-floating-surface=true],[class*="ComposerLayoutRoot"]):not(:is([data-composer-surface-variant],[data-dot-composer]:not(:has([class*="ComposerLayoutRoot"])),[data-composer-floating-surface=true],[class*="ComposerLayoutRoot"]) *):not(:where(button,a,input,textarea,select,[contenteditable=true],[tabindex="0"],[role=button],[role=tab],[role=option],[role=switch],[role=menuitem],[aria-selected],[aria-pressed],[aria-current],:is([role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip],[popover],[data-composer-dropdown-presentation]),:is([role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip],[popover],[data-composer-dropdown-presentation]) *)){
+ background-color:var(--ds-composer)!important;
+}
+body :is([data-composer-surface-variant],[data-dot-composer]:not(:has([class*="ComposerLayoutRoot"])),[data-composer-floating-surface=true],[class*="ComposerLayoutRoot"]) :is(:is([data-composer-surface-variant],[data-dot-composer]:not(:has([class*="ComposerLayoutRoot"])),[data-composer-floating-surface=true],[class*="ComposerLayoutRoot"]),[class*="composer-action-bar"],[class*="ComposerLayoutClip"]):not(:where(button,a,input,textarea,select,[contenteditable=true],[tabindex="0"],[role=button],[role=tab],[role=option],[role=switch],[role=menuitem],[aria-selected],[aria-pressed],[aria-current],:is([role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip],[popover],[data-composer-dropdown-presentation]),:is([role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip],[popover],[data-composer-dropdown-presentation]) *)){
+ background-color:transparent!important;backdrop-filter:none!important;
+}
+@media (forced-colors:none){
+html[data-lavender=liquid] body :is([data-composer-surface-variant],[data-dot-composer]:not(:has([class*="ComposerLayoutRoot"])),[data-composer-floating-surface=true],[class*="ComposerLayoutRoot"]):not(:is([data-composer-surface-variant],[data-dot-composer]:not(:has([class*="ComposerLayoutRoot"])),[data-composer-floating-surface=true],[class*="ComposerLayoutRoot"]) *):not(:where(button,a,input,textarea,select,[contenteditable=true],[tabindex="0"],[role=button],[role=tab],[role=option],[role=switch],[role=menuitem],[aria-selected],[aria-pressed],[aria-current],:is([role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip],[popover],[data-composer-dropdown-presentation]),:is([role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip],[popover],[data-composer-dropdown-presentation]) *)){
+ background-image:linear-gradient(158deg,#ffffff38,transparent 38%,#b59bea12 74%,#ffffff29)!important;
+ box-shadow:inset 0 1px 1px #ffffffba,inset 1px 0 1px #ffffff52,inset 0 -1px 2px #9472c855,0 7px 24px #321e5e1c;
+}
+html[data-lavender=liquid] body :is([data-composer-surface-variant],[data-dot-composer]:not(:has([class*="ComposerLayoutRoot"])),[data-composer-floating-surface=true],[class*="ComposerLayoutRoot"]):focus-within:not(:is([data-composer-surface-variant],[data-dot-composer]:not(:has([class*="ComposerLayoutRoot"])),[data-composer-floating-surface=true],[class*="ComposerLayoutRoot"]) *):not(:where(button,a,input,textarea,select,[contenteditable=true],[tabindex="0"],[role=button],[role=tab],[role=option],[role=switch],[role=menuitem],[aria-selected],[aria-pressed],[aria-current],:is([role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip],[popover],[data-composer-dropdown-presentation]),:is([role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip],[popover],[data-composer-dropdown-presentation]) *)){
+ box-shadow:inset 0 1px 1px #fff9,0 0 0 2px #9373d38a,0 6px 20px #321e5e1a;
+}
+html:is([data-lavender=frost],[data-lavender=liquid]) body :is([data-composer-surface-variant],[data-dot-composer]:not(:has([class*="ComposerLayoutRoot"])),[data-composer-floating-surface=true],[class*="ComposerLayoutRoot"]):not(:is([data-composer-surface-variant],[data-dot-composer]:not(:has([class*="ComposerLayoutRoot"])),[data-composer-floating-surface=true],[class*="ComposerLayoutRoot"]) *):not(:has(:is([role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip],[popover],[data-composer-dropdown-presentation]),.fixed)):not(:where(button,a,input,textarea,select,[contenteditable=true],[tabindex="0"],[role=button],[role=tab],[role=option],[role=switch],[role=menuitem],[aria-selected],[aria-pressed],[aria-current],:is([role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip],[popover],[data-composer-dropdown-presentation]),:is([role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip],[popover],[data-composer-dropdown-presentation]) *)){
+ backdrop-filter:var(--ds-glass) !important;
+}
+}
+@media(forced-colors:active){html body::before{content:none!important}}
+
+
+
+
+
+body main [data-dot-message] .message-bubble:has([data-markdown-text-style="assistant-message"]){background-color:var(--ds-card)!important}
+body main [data-dot-message] .message-bubble [data-markdown-text-style="assistant-message"]{background-color:transparent!important}
+
+
+/* Conversation glass: paint outside the text without changing its wrapping. */
+@media screen and (forced-colors:none) {
+html:is([data-lavender=liquid],[data-lavender=frost]) [data-transcript-key] [data-markdown-text-style="assistant-message"]:not([data-user-message-bubble] *,[data-dot-message] *) {
+  position:relative;
+  isolation:isolate;
+  background-color:transparent!important;
+}
+html:is([data-lavender=liquid],[data-lavender=frost]) [data-transcript-key] [data-markdown-text-style="assistant-message"]:not([data-user-message-bubble] *,[data-dot-message] *):not(:empty)::before {
+  content:"";
+  pointer-events:none;
+  position:absolute;
+  z-index:-1;
+  inset:-6px -14px -5px;
+}
+html:is([data-lavender=liquid],[data-lavender=frost]) [data-transcript-key] [data-user-message-bubble],
+html:is([data-lavender=liquid],[data-lavender=frost]) [data-transcript-key] [data-markdown-text-style="assistant-message"]:not([data-user-message-bubble] *,[data-dot-message] *)::before {
+  border-radius:22px!important;
+  background-color:var(--ds-card)!important;
+  box-shadow:inset 0 1px 1px #ffffff80, inset 0 0 0 1px #ad95df88, 0 4px 14px #25163814;
+}
+html[data-lavender=liquid] [data-transcript-key] [data-user-message-bubble],
+html[data-lavender=liquid] [data-transcript-key] [data-markdown-text-style="assistant-message"]:not([data-user-message-bubble] *,[data-dot-message] *)::before {
+  background-image:linear-gradient(158deg,#ffffff38,transparent 38%,#b59bea12 74%,#ffffff29)!important;
+}
+}
+
+/* Floating glass in the native window header. Paint only, no hit targets. */
+@media screen and (forced-colors:none) {
+html[data-lavender] [data-app-shell-titlebar] {
+ --ds-top-glow:linear-gradient(158deg,#ffffff38,transparent 38%,#b59bea12 74%,#ffffff29);
+ --ds-top-edge:inset 0 1px 1px #ffffff80,inset 0 0 0 1px #ad95df88;
+}
+html[data-lavender] [data-app-shell-titlebar] :is([data-app-shell-main-titlebar],[data-app-shell-tab-strip-controller]) {
+ background:transparent!important;isolation:isolate;
+}
+[data-app-shell-titlebar] [data-app-shell-main-titlebar]::before,
+[data-app-shell-titlebar] [data-app-shell-tab-controller]::before {
+ content:"";z-index:-1;position:absolute;pointer-events:none;inset:5px 3px 5px 6px;
+}
+[data-app-shell-titlebar] [data-app-shell-tab-controller]::before {inset:-4px 2px -4px 0}
+[data-app-shell-titlebar] [data-app-shell-main-titlebar]::before,
+[data-app-shell-titlebar] [data-app-shell-tab-controller]::before,
+[data-app-shell-titlebar] [data-app-shell-control-edge] [data-control-group]:has([data-app-shell-workspace-layout-toggle]) {
+ border-radius:22px!important;
+ background:var(--ds-top-glow) var(--ds-card)!important;
+ box-shadow:var(--ds-top-edge)!important;
+}
+[data-app-shell-titlebar] [data-app-shell-tab-controller] [data-tab-id] > .pointer-events-none.absolute.inset-0 {border-radius:22px!important}
+}
+
+
+/* Dot messages and attachment cards use the same material as the thread. */
+@media screen and (forced-colors:none) {
+html:is([data-lavender=liquid],[data-lavender=frost]) body main .messaging-embedded :is(.message-bubble,[data-dot-file-card],[data-dot-request-card],[data-dot-answer-card],[data-dot-link-card]):not(.message-bubble *,[data-dot-file-card] *,[data-dot-request-card] *) {
+ color:var(--ds-ink)!important;
+ background-color:var(--ds-card)!important;
+ border-radius:22px!important;
+ box-shadow:inset 0 1px 1px #ffffff80,inset 0 0 0 1px #ad95df88,0 4px 14px #25163814!important;
+}
+html[data-lavender=liquid] body main .messaging-embedded :is(.message-bubble,[data-dot-file-card],[data-dot-request-card],[data-dot-answer-card],[data-dot-link-card]):not(.message-bubble *,[data-dot-file-card] *,[data-dot-request-card] *) {
+ background-image:linear-gradient(158deg,#ffffff38,transparent 38%,#b59bea12 74%,#ffffff29)!important;
+}
+body main .messaging-embedded .message-bubble [data-markdown-text-style] {background-color:transparent!important}
+}
+body main .messaging-embedded .composer-wrap:has([data-dot-composer]) {border-bottom-color:transparent!important}
+
+
+/* Auxiliary pages: keep the original layout, previews and interaction layers. */
+@media screen and (forced-colors:none) {
+ [data-app-shell-titlebar] [data-app-shell-main-titlebar]:empty::before {content:none!important}
+ html:is([data-lavender=frost],[data-lavender=liquid]) body :is([data-settings-panel] div[style*="--settings-surface-background"]:not(div[style*="--settings-surface-background"] *),
+ [data-app-shell-inline-page-header] section[id] .grid > .rounded-2xl.cursor-interaction[tabindex],
+ [data-space-preview-grid] [data-library-card],
+ :is([role="group"],[role="grid"])[aria-multiselectable]:has(> * > [data-library-item])) {
+   background-color:var(--ds-card)!important;
+   border-radius:22px!important;
+   box-shadow:inset 0 1px 1px #ffffff80,inset 0 0 0 1px #ad95df88!important;
+ }
+ html[data-lavender=liquid] body :is([data-settings-panel] div[style*="--settings-surface-background"]:not(div[style*="--settings-surface-background"] *),
+ [data-app-shell-inline-page-header] section[id] .grid > .rounded-2xl.cursor-interaction[tabindex],
+ [data-space-preview-grid] [data-library-card],
+ :is([role="group"],[role="grid"])[aria-multiselectable]:has(> * > [data-library-item])) {
+   background-image:linear-gradient(158deg,#ffffff38,transparent 38%,#b59bea12 74%,#ffffff29)!important;
+ }
+ body [data-space-preview-grid] [data-library-card] [data-space-preview-stage] {
+   background-color:transparent!important;
+ }
+ body :is([data-space-preview-grid] [data-library-card],[data-app-shell-inline-page-header] section[id] .grid > .rounded-2xl.cursor-interaction[tabindex]):is(:hover,:focus-within,:focus-visible) {
+   outline:2px solid var(--ds-accent);outline-offset:-2px;
+ }
+body [data-settings-panel] div[style*="--settings-surface-background"]:has(> [data-settings-search-entry]) {
+ margin-inline:-14px!important;padding-inline:14px!important;
+}
+body [data-sticky][data-expand-search][class*="productTopInset-"]::before {
+ background:rgb(from var(--ds-material) r g b / .57)!important;
+ border-radius:20px!important;
+ box-shadow:inset 0 1px 1px #ffffff55,inset 0 0 0 1px #ad95df55!important;
+ backdrop-filter:blur(10px);
+}
+
+body [data-settings-panel] .sticky.bg-surface:has(input)::after {background-image:none!important}
+body [data-settings-panel] .sticky.bg-surface:has(input) {
+ background-color:var(--ds-card)!important;
+ border-radius:20px;
+ box-shadow:inset 0 0 0 1px #ad95df55;
+}
+body [data-settings-panel] .sticky.bg-surface .h-page-search {background-color:var(--ds-composer)!important}
+}
+/* Home composer paints a second surface inside the focus ring. */
+@media screen and (forced-colors:none) {
+ html:is([data-lavender=frost],[data-lavender=liquid]) body [class*="ComposerLayoutRoot-"][class*="HomeComposer-"][data-composer-surface-variant] {
+   --composer-layout-surface-fill:transparent!important;
+   --composer-layout-surface-shadow:none!important;
+   --composer-layout-surface-backdrop-filter:none!important;
+   border-radius:var(--composer-border-radius,22px)!important;
+ }
+ html:is([data-lavender=frost],[data-lavender=liquid]) body [data-settings-panel] :is(div,section):is([class*="--settings-surface-background:initial"],[class~="bg-surface-secondary/92"],[class~="dark:bg-surface-secondary/92"],[class~="rounded-[20px]"].border,[data-typography][style*="--color-background-panel"]):not([role=dialog] *,[role=menu] *) {
+   background-color:var(--ds-card)!important;
+   box-shadow:inset 0 1px 1px #ffffff60,inset 0 0 0 1px #ad95df66!important;
+ }
+}
+/* Paint the home glass behind controls, independently of open popovers. */
+@media screen and (forced-colors:none) {
+ html:is([data-lavender=liquid],[data-lavender=frost]) body [data-codex-composer-root]:has([class*="HomeComposer-"][data-composer-surface-variant]) :is([class*="HomeComposer-"][data-composer-surface-variant],[data-composer-rail] [data-composer-utility-rail]) {
+   isolation:isolate;
+   background:transparent!important;
+   backdrop-filter:none!important;
+ }
+ html:is([data-lavender=liquid],[data-lavender=frost]) body [data-codex-composer-root]:has([class*="HomeComposer-"][data-composer-surface-variant]) :is([class*="HomeComposer-"][data-composer-surface-variant],[data-composer-rail] [data-composer-utility-rail])::before {
+   content:"";
+   pointer-events:none;
+   position:absolute;
+   inset:0;
+   z-index:-1;
+   border-radius:inherit;
+   background-color:var(--ds-composer);
+   backdrop-filter:var(--ds-glass)!important;
+   box-shadow:inset 0 1px 1px #ffffff99,inset 0 0 0 1px #bcabef77;
+ }
+ html[data-lavender=liquid] body [data-codex-composer-root]:has([class*="HomeComposer-"][data-composer-surface-variant]) :is([class*="HomeComposer-"][data-composer-surface-variant],[data-composer-rail] [data-composer-utility-rail])::before {
+   background-image:linear-gradient(158deg,#ffffff38,transparent 38%,#b59bea12 74%,#ffffff29);
+ }
+}
+/* Native attached rails overlap the composer. Only paint the visible item. */
+@media screen and (forced-colors:none) {
+ html:is([data-lavender=liquid],[data-lavender=frost]) body [data-codex-composer-root]:has([class*="HomeComposer-"][data-composer-surface-variant]) [data-composer-rail] [data-composer-utility-rail]::before {
+   inset-block-start:calc(var(--composer-rail-below,0) * var(--composer-rail-tuck,0px));
+   inset-block-end:calc(var(--composer-rail-above,1) * (var(--composer-rail-tuck,0px) + var(--composer-rail-overlap,0px)));
+   background-color:var(--ds-card);
+ }
+}
+/* Settings tabs and standalone search use separate native paints. */
+@media screen and (forced-colors:none) {
+ html:is([data-lavender=liquid],[data-lavender=frost]) body [data-settings-panel] .sticky.bg-surface[class~="after:from-surface"]::after {
+   background-image:none!important;
+ }
+ html:is([data-lavender=liquid],[data-lavender=frost]) body [data-settings-panel] .sticky.bg-surface[class~="after:from-surface"] {
+   border-radius:20px;
+   background-color:var(--ds-card)!important;
+   box-shadow:inset 0 1px 1px #ffffff66,inset 0 0 0 1px #ad95df55;
+   backdrop-filter:blur(var(--ds-blur)) saturate(136%);
+ }
+ html:is([data-lavender=liquid],[data-lavender=frost]) body [data-settings-panel] .h-page-search.bg-page-search {
+   background-color:var(--ds-composer)!important;
+   backdrop-filter:blur(var(--ds-blur)) saturate(120%);
+   box-shadow:inset 0 1px 1px #ffffff66;
+ }
+ html[data-lavender=liquid] body [data-settings-panel] :is(.sticky.bg-surface[class~="after:from-surface"],.h-page-search.bg-page-search) {
+   background-image:linear-gradient(158deg,#ffffff30,transparent 38%,#b59bea12 74%,#ffffff22)!important;
+ }
+}
+
+@media screen and (forced-colors:none) {
+ /* A nested search field or row needs contrast, not another glass sheet. */
+ html:is([data-lavender=frost],[data-lavender=liquid]) body [data-settings-panel] :is(.sticky.bg-surface,[style*="--settings-surface-background"],[data-settings-standard-rows]) .h-page-search.bg-page-search {
+   background:rgb(from var(--ds-ink) r g b / .065)!important;
+   backdrop-filter:none!important;
+   box-shadow:inset 0 0 0 1px #ad95df44;
+ }
+ html:is([data-lavender=frost],[data-lavender=liquid]) body [data-settings-panel] div[style*="--settings-surface-background"] :is(div[style*="--settings-surface-background"],[data-settings-standard-rows],[data-typography][style*="--color-background-panel"]):not([role=dialog] *,[role=menu] *) {
+   background:transparent!important;
+   box-shadow:none!important;
+ }
+}

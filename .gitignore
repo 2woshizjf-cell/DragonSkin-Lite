@@ -1,0 +1,14 @@
+*.exe
+*.zip
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.log
+.env*
+node_modules/
+.vs/
+.vscode/
+Thumbs.db
+Desktop.ini
+!docs/*.jpg
